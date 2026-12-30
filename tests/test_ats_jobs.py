@@ -70,6 +70,20 @@ class Parsers(unittest.TestCase):
         data["jobs"][0]["isListed"] = False
         self.assertEqual(len(A.parse_ashby("openai", data)), 2)
 
+    def test_ashby_hybrid_is_not_remote(self):
+        def remote(**kw):
+            j = {"id": "1", "title": "T", "location": "San Francisco", **kw}
+            return A.parse_ashby("openai", {"jobs": [j]})[0]["remote"]
+
+        # Ashby sets isRemote=true for hybrid jobs too; workplaceType tells them apart
+        self.assertFalse(remote(isRemote=True, workplaceType="Hybrid"))
+        self.assertTrue(remote(isRemote=True, workplaceType="Remote"))
+        self.assertTrue(remote(isRemote=True, workplaceType=None))
+        self.assertFalse(remote(isRemote=None, workplaceType=None))
+        self.assertTrue(remote(isRemote=None, workplaceType=None, location="Remote (US)"))
+        self.assertTrue(remote(isRemote=True, workplaceType="Hybrid",
+                               secondaryLocations=[{"location": "US - Remote"}]))
+
     def test_smartrecruiters(self):
         jobs = A.parse_smartrecruiters("Ubisoft2", load("smartrecruiters.json"))
         self.check(jobs, "smartrecruiters", "Ubisoft2")
