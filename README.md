@@ -21,10 +21,11 @@ python3 ats_jobs.py ashby:openai --state seen.json       # only jobs opened or c
 Output, one JSON object per job:
 
 ```json
-{"ats": "ashby", "company": "openai", "id": "4ef5bf23-cf0e-4b97-a639-11f963c99b88", "title": "Software Engineer, Financial Engineering", "department": "Applied AI", "team": "Applied AI Engineering", "location": "San Francisco", "remote": true, "employment_type": "FullTime", "url": "https://jobs.ashbyhq.com/openai/4ef5bf23-cf0e-4b97-a639-11f963c99b88", "published_at": "2026-08-28T17:41:41.133+00:00"}
+{"ats": "ashby", "company": "openai", "id": "4ef5bf23-cf0e-4b97-a639-11f963c99b88", "title": "Software Engineer, Financial Engineering", "department": "Applied AI", "team": "Applied AI Engineering", "location": "San Francisco", "remote": false, "employment_type": "FullTime", "url": "https://jobs.ashbyhq.com/openai/4ef5bf23-cf0e-4b97-a639-11f963c99b88", "published_at": "2026-08-28T17:41:41.133+00:00"}
 ```
 
 Fields the ATS does not publish are `null` (Greenhouse has no team or employment type, for example).
+`remote` is true for fully remote jobs and jobs that list a remote location; hybrid jobs are not remote.
 A per-company count goes to stderr, so stdout stays clean for `jq`.
 
 ## Finding the slug
