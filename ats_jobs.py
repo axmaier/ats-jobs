@@ -100,9 +100,14 @@ def parse_ashby(company, data):
     for j in data.get("jobs", []):
         if j.get("isListed") is False:
             continue
+        # isRemote is true for hybrid jobs too, so trust workplaceType when it is set
+        wt = j.get("workplaceType")
+        places = [j.get("location")] + [x.get("location") for x in j.get("secondaryLocations") or []]
+        remote = (wt == "Remote" if wt else bool(j.get("isRemote"))) \
+            or any(re.search("remote", p or "", re.I) for p in places)
         out.append(job(ats="ashby", company=company, id=j["id"], title=j.get("title"),
                        department=j.get("department"), team=j.get("team"), location=j.get("location"),
-                       remote=bool(j.get("isRemote")), employment_type=j.get("employmentType"),
+                       remote=remote, employment_type=j.get("employmentType"),
                        url=j.get("jobUrl") or j.get("applyUrl"), published_at=j.get("publishedAt")))
     return out
 
